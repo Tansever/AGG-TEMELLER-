@@ -224,5 +224,37 @@ Karışan ikili: 3306 = MySQL, 3389 = RDP.
 file:///home/cemre/%C4%B0ndirilenler/Ag%20Temelleri%20Calisma%20Notu.pdf
 
 
+DNS--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
+DNS = isimden IP bulma
+Sen tarayıcıya google.com yazarsın ama bilgisayarlar isimle değil IP ile konuşur. DNS, ismi IP'ye çeviren sistemdir.
+Benzetme: telefon rehberi. Sen "Ahmet" dersin, rehber onun numarasını bulur. DNS de "google.com" dersin, IP'sini bulur (örn. 142.250.187.14).
+Akış:
+
+google.com yazarsın
+Bilgisayar DNS sunucusuna sorar: "google.com'un IP'si ne?"
+DNS cevap verir: "142.250.187.14"
+Bilgisayar o IP'ye bağlanır
+Hatırla: DNS portu 53'tü (dünkü port listesinden).
+Küçük bir ek bilgi (pentest için işine yarar): DNS'te farklı kayıt türleri var, en önemlileri:
+A kaydı → domain'i IPv4 adresine çevirir (en temel olan)
+MX kaydı → mail sunucusunu gösterir
+CNAME → bir domain'i başka bir domain'e yönlendirir (takma ad gibi)
+
+DHCP-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+DHCP = bir cihaz ağa bağlanınca ona otomatik IP veren sistem.
+Düşün: Telefonun WiFi'ye bağlandığında sen elle IP yazmıyorsun değil mi? Otomatik bir IP alıyor. İşte onu veren DHCP.
+Benzetme: Bir otele giriş yapınca resepsiyon sana oda numarası verir. DHCP de ağa gelen cihaza "sen şu IP'yi kullan" diye numara verir.
+Soru: Sence neden her cihaza elle IP vermek yerine DHCP (otomatik) kullanılır?
+Tam isabet ✅ Binlerce cihaza elle IP vermek imkansız, hem de çakışma olur (iki cihaza aynı IP denk gelir). DHCP hepsini otomatik, çakışmasız halleder.
+
+Kısa ek: DHCP'nin IP verme süreci 4 adımdır, baş harfleri DORA:
+
+Discover → cihaz "IP arıyorum" diye bağırır
+Offer → DHCP "al sana şu IP" der
+Request → cihaz "tamam bunu istiyorum" der
+Acknowledge → DHCP "onaylandı, senindir" der
+
+İsmini (DORA) ve mantığını bil yeter.
 
