@@ -322,3 +322,126 @@ GET / = "bu sayfayı bana ver" (temel HTTP isteği)
 Detayda: Host (hangi site), User-Agent (tarayıcı/cihaz)
 
 Güvenlik dersi: HTTP şifresizdir → Wireshark her şeyi düz yazı gösterir (site, veri, hatta şifre). HTTPS şifrelidir → saldırgan dinlese bile okuyamaz. HTTPS'in önemi tam bu.
+
+NMAP-----------------------------------------------------------------------------------------------------------
+
+Nmap nedir: Bir hedefi (IP veya ağ) tarayıp hangi portları açık, hangi servisler çalışıyor onu bulan program. Pentest'te ilk yaptığın şey budur: "karşıda ne var?" diye bakmak.
+
+-sS → SYN taraması (gizli tarama)
+Hatırla, TCP'de 3'lü el sıkışma vardı: SYN → SYN-ACK → ACK.
+-sS şunu yapar: Sadece SYN gönderir, cevap gelince (SYN-ACK) "port açık" diye anlar ama 3. adımı (ACK) göndermez, bağlantıyı yarıda keser.
+Neden? Çünkü bağlantı tam kurulmadığı için hedef bunu loglamaz (kaydetmez). Yani daha sessiz/gizli bir tarama. Pentest'te en çok kullanılan tarama budur.
+Benzetme: Kapıyı çalıp, açılınca "açık demek ki" deyip kaçmak gibi — içeri girmeden anlarsın.
+Not: -sS genelde root/sudo ister:
+sudo nmap -sS 192.168.1.5
+
+-sV → servis sürümü (version) tespiti
+-sS sana "22 portu açık" der ama üzerinde ne çalıştığını tam söylemez. -sV ise o portta hangi servis ve hangi sürüm olduğunu bulur.
+Örnek fark:
+-sS → "22 açık"
+-sV → "22 açık, OpenSSH 8.9 çalışıyor"
+Neden önemli? Çünkü sürüm bilgisi altın değerinde. "OpenSSH 8.9" gibi bir sürüm görürsen, o sürümün bilinen açıklarını (zafiyetlerini) araştırırsın. Pentest'in kalbi bu.
+Benzetme: Kapının açık olduğunu bilmek bir şey (-sS), ama "bu kapı 2010 model, kilidi zayıf" demek (-sV) saldırı için çok daha değerli.
+nmap -sV 192.168.1.5
+
+
+-sC → varsayılan scriptlerle tarama
+Nmap'in içinde hazır küçük scriptler var (NSE = Nmap Scripting Engine). -sC, bu hazır scriptleri çalıştırıp hedef hakkında ekstra bilgi toplar.
+Ne tür bilgi? Mesela:
+Web sunucusunun başlık bilgileri
+Anonim FTP girişi açık mı
+SSL sertifika detayları
+Bilinen bazı zayıflıklar
+Yani -sV "ne çalışıyor" derken, -sC "bu servisle ilgili ilginç/zayıf şeyler var mı" diye otomatik kontrol eder.
+nmap -sC 192.168.1.5
+
+
+-p- → bütün portları tara
+Normalde Nmap sadece en yaygın 1000 portu tarar (hız için). Ama bir servis 1000'in dışında bir portta olabilir (mesela 8080, 54321). -p- ile 65535 portun hepsini tarar.
+nmap -p- 192.168.1.5
+Artısı: hiçbir portu kaçırmazsın
+Eksisi: çok daha yavaş (tüm kapıları tek tek deniyor)
+Ek bilgi: Belirli portu da seçebilirsin:
+-p 22 → sadece 22
+-p 22,80,443 → bunlar
+-p- → hepsi
+
+
+-O → işletim sistemi tespiti (büyük O harfi)
+-O, hedefin hangi işletim sistemini kullandığını tahmin eder (Windows mı, Linux mi, hangi sürüm).
+sudo nmap -O 192.168.1.5
+
+Nmap nedir: Bir hedefi (IP/ağ) tarayıp hangi portların açık, hangi servislerin çalıştığını bulan araç. Pentest'te ilk adım: "karşıda ne var?"
+
+En basit:
+nmap 192.168.1.5          # tek hedef
+nmap 192.168.1.0/24       # tüm ağ
+
+Flag'ler:
+Flag	Ne yapar
+-sS	SYN (gizli) tarama — sadece port açık mı bakar
+-sV	servis + sürüm tespiti
+-sC	varsayılan scriptlerle ekstra bilgi
+-p-	bütün portları (65535) tara
+-O	işletim sistemi (OS) tespiti
+
+Detaylar:
+-sS → SYN gönderir, SYN-ACK gelince "açık" der ama ACK göndermez (el sıkışmayı yarıda keser). Hedef loglamaz → gizli. Genelde sudo ister.
+-sV → sadece "22 açık" değil, "22 açık, OpenSSH 8.9" der. Sürüm = açık/zafiyet araştırmak için altın değerinde.
+-sC → Nmap'in hazır scriptleri (NSE) çalışır, ekstra bilgi/zayıflık toplar. -sV ile çok birlikte kullanılır.
+-p- → normalde sadece en yaygın 1000 port taranır; -p- hepsini tarar. Daha kapsamlı ama yavaş.
+-p 22 → tek port, -p 22,80,443 → belirli portlar
+-O → OS tespiti (Windows/Linux + sürüm). Saldırı yöntemi OS'a göre değişir. sudo ister.
+
+Sık kullanılan kombinasyon:
+sudo nmap -sS -sC -sV 192.168.1.5     # gizli + script + sürüm
+sudo nmap -sS -sV -p- -O 192.168.1.5  # kapsamlı tarama
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
