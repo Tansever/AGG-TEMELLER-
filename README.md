@@ -258,3 +258,67 @@ Acknowledge → DHCP "onaylandı, senindir" der
 
 İsmini (DORA) ve mantığını bil yeter.
 
+ARP------------------------------------------------------------------------------------------------------------
+
+ARP = IP'den MAC bulma. (DNS isim→IP yapıyordu, ARP ise IP→MAC yapar.)
+Hatırla: Aynı ağda cihazlar birbirini MAC adresiyle bulur (dünkü Data Link katmanı). Ama sen IP biliyorsun, MAC'i bilmiyorsun. İşte ARP, "şu IP'nin MAC'i ne?" sorusunu çözer.
+Benzetme: Bir apartmanda "5 numaralı daire kimin?" diye sorup kapıyı bulmak gibi. IP = daire no, MAC = kişinin kimliği.
+
+Akış:
+192.168.1.5'e veri göndereceksin ama MAC'ini bilmiyorsun
+ARP ağa sorar: "192.168.1.5 kimde? MAC'ini söyle"
+O cihaz cevap verir: "benim MAC'im şu"
+Artık veriyi gönderebilirsin
+
+NAT------------------------------------------------------------------------------------------------------------
+
+NAT = evindeki tüm cihazların, dışarıya tek bir IP ile çıkmasını sağlar.
+
+Şöyle düşün: Evinde telefon, bilgisayar, TV var. Her birinin iç IP'si farklı (192.168.1.5, 192.168.1.6...). Ama internete çıkınca hepsi modemin tek dış IP'siyle görünür.
+Benzetme: Bir şirketin tek santral numarası gibi. İçeride herkesin dahili numarası var ama dışarıya hep aynı santral numarası görünür. NAT da içerideki özel IP'leri, tek bir genel IP'ye çevirir.
+Neden var? Çünkü IPv4 adresleri tükendi. Herkese ayrı genel IP yetmiyor, bu yüzden bir ağ tek IP paylaşıyor.
+İki tür IP ayrımı:
+
+Özel (private) IP → ev/ofis içi (192.168.x.x, 10.x.x.x)
+Genel (public) IP → internette görünen
+---------------------------------------------------------------------------------------------------------------
+Protokol	           Ne yapar	                       Çevirir
+DNS	                 isimden IP bulur	               domain → IP
+DHCP	               otomatik IP verir	             (cihaza IP dağıtır)
+ARP	                 IP'den MAC bulur	               IP → MAC
+NAT	                 iç IP'yi dış IP'ye çevirir	     özel IP → genel IP
+
+
+WİRESHARK------------------------------------------------------------------------------------------------------
+
+Wireshark nedir: Ağdan geçen paketleri yakalayıp gösteren program. Bilgisayarın internetle konuşurken gönderip aldığı her şeyi tek tek görürsün. (Pentest'te ağı dinleyip veri akışını görmek için kullanılır.)
+
+İzin sorunu (Linux): "Yerel arabirimlerde yakalama izniniz yok" hatası alırsan:
+
+sudo usermod -aG wireshark $USER   # kendini wireshark grubuna ekle
+newgrp wireshark                   # grubu o terminalde aktif et
+wireshark                          # tekrar aç
+
+Yakalamaya başlama: Arayüz listesinden WiFi olana (wlan0) çift tıkla. Paketler akmaya başlar.
+
+Filtre çubuğu: En üstteki uzun kutu. Oraya yazıp Enter'a basınca sadece o tür paketler kalır:
+
+dns → sadece DNS paketleri
+http → sadece HTTP paketleri
+
+DNS'i görmek:
+
+dns filtresi uygula
+Standard query = soru ("şu domainin IP'si ne?")
+Standard query response = cevap (domain → IP)
+Örnek: api.github.com → 140.82.121.5
+Hepsi port 53'ten gider
+
+HTTP'yi görmek:
+
+http filtresi uygula
+Düz HTTP nadir (çoğu site HTTPS), test için http://neverssl.com aç
+GET / = "bu sayfayı bana ver" (temel HTTP isteği)
+Detayda: Host (hangi site), User-Agent (tarayıcı/cihaz)
+
+Güvenlik dersi: HTTP şifresizdir → Wireshark her şeyi düz yazı gösterir (site, veri, hatta şifre). HTTPS şifrelidir → saldırgan dinlese bile okuyamaz. HTTPS'in önemi tam bu.
